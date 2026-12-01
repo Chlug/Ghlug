@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghlug – Log in</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Chlug/ghlug@v1/assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="./" class="logo">Ghlug<span class="drip"></span></a>
+  </header>
+
+  <main class="auth-wrap">
+    <form id="auth-form" class="auth-card">
+      <h1 id="auth-title">Log in</h1>
+      <label>Email <input id="email" type="email" required autocomplete="email"></label>
+      <label>Password <input id="password" type="password" required minlength="6" autocomplete="current-password"></label>
+      <p id="auth-error" class="error" role="alert"></p>
+      <button type="submit" class="btn primary" id="submit-btn">Log in</button>
+      <button type="button" class="btn google" id="google-btn">Continue with Google</button>
+      <p class="switch">
+        <span id="switch-text">No account?</span>
+        <a href="#" id="switch-link">Sign up</a>
+      </p>
+    </form>
+  </main>
+
+  <script type="module" src="https://cdn.jsdelivr.net/gh/Chlug/ghlug@v1/assets/login.js"></script>
+</body>
+</html>
