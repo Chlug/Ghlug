@@ -11,13 +11,13 @@ Ghlug is a site of links to games, with some games for members only.
 
 1. **GitHub repo.** Create a public repo named `ghlug` on github.com. Then, in this folder:
    ```
-   git remote add origin https://github.com/Chlug/ghlug.git
+   git remote add origin https://github.com/Chlug/Ghlug.git
    ```
 2. **Username:** already set to `Chlug` in `index.html` and `login.html`.
 3. **Firebase project** (https://console.firebase.google.com):
    - Add project, then add a **Web app**. Copy the config object into `assets/firebase.js`.
    - **Authentication → Sign-in method:** turn on *Email/Password* and *Google*.
-   - **Authentication → Settings → Authorized domains:** add `Chlug.github.io`.
+   - **Authentication → Settings → Authorized domains:** add `chlug.github.io`.
    - **Firestore Database → Create database** (production mode). In the **Rules** tab, paste in `firestore.rules` and publish.
    - **Firestore → Start collection** `lockedGames`. Add a doc with ID `members-game-1` and a field `url` (string) set to the game link.
 4. **Publish:**
@@ -27,7 +27,7 @@ Ghlug is a site of links to games, with some games for members only.
    git push -u origin main --tags
    ```
    Then on GitHub go to **Settings → Pages → Deploy from branch → main / root**.
-5. Open `https://Chlug.github.io/ghlug/`.
+5. Open `https://chlug.github.io/Ghlug/`.
 
 ## Adding games
 
