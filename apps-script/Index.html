@@ -1,7 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
 <base target="_blank">
+<script>
+// Pick the theme before the page draws, so it doesn't flash white.
+(function () {
+  let t = null;
+  try { t = localStorage.getItem("ghlugTheme"); } catch (e) {}
+  if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <style>
 :root {
   --bg: #ffffff;
@@ -10,7 +20,25 @@
   --text: #1d1d1f;
   --muted: #6e6e73;
   --radius: 18px;
+  --bar: rgba(255, 255, 255, .8);
+  --bar-line: rgba(0, 0, 0, .08);
+  --thumb: #e8e8ed;
+  color-scheme: light;
 }
+html[data-theme="dark"] {
+  --bg: #000000;
+  --soft: #1c1c1e;
+  --line: #424245;
+  --text: #f5f5f7;
+  --muted: #86868b;
+  --bar: rgba(22, 22, 23, .8);
+  --bar-line: rgba(255, 255, 255, .1);
+  --thumb: #2c2c2e;
+  color-scheme: dark;
+}
+/* In dark mode the "light" release sections turn charcoal, so they still alternate. */
+html[data-theme="dark"] .feature:not(.dark) { --bg: #161617; }
+body { transition: background .4s, color .4s; }
 
 * { box-sizing: border-box; }
 
@@ -31,19 +59,37 @@ a { color: inherit; }
   gap: 1.5rem;
   height: 48px;
   padding: 0 max(1.25rem, calc((100% - 1000px) / 2));
-  background: rgba(255, 255, 255, .8);
+  background: var(--bar);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid rgba(0, 0, 0, .08);
+  border-bottom: 1px solid var(--bar-line);
   position: sticky;
   top: 0;
   z-index: 10;
 }
-.logo { font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
+.logo { font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
+.nav-link {
+  font-size: .9rem; color: var(--muted); text-decoration: none;
+  background: none; border: none; font-family: inherit; cursor: pointer; padding: 0;
+  transition: color .2s;
+}
+.nav-link:hover, .nav-link.active { color: var(--text); }
+.theme-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: none; background: var(--soft); color: var(--text);
+  font-size: 1rem; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+  transition: transform .4s;
+}
+.theme-btn:hover { transform: rotate(30deg); }
+.hero .btn { margin-top: 2.6rem; padding: .8rem 2rem; font-size: 1.05rem; animation: rise 1.4s .6s cubic-bezier(.2, .8, .2, 1) both; }
+.games-head { text-align: center; padding: 4.5rem 0 2.5rem; }
+.games-head h1 { margin: 0 0 1.8rem; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 700; letter-spacing: -.05em; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; }
+.games-head #search { width: min(480px, 100%); max-width: none; height: 44px; font-size: 1rem; padding: 0 1.2rem; }
+.status { margin-top: 2rem; }
+[hidden] { display: none !important; }
 
 #search {
-  flex: 1;
-  max-width: 320px;
   height: 32px;
   padding: 0 .9rem;
   border-radius: 999px;
@@ -128,7 +174,6 @@ a { color: inherit; }
 .in .reveal:nth-child(3) { transition-delay: .35s; }
 .in .reveal:nth-child(4) { transition-delay: .6s; }
 
-.section-title { text-align: center; font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -.04em; margin: 6rem 0 2.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -159,7 +204,7 @@ main { padding: 0 1.25rem 5rem; max-width: 1000px; margin: 0 auto; }
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  background: #e8e8ed;
+  background: var(--thumb);
 }
 .card .thumb-fallback {
   display: grid;
@@ -223,30 +268,37 @@ main { padding: 0 1.25rem 5rem; max-width: 1000px; margin: 0 auto; }
 .error { color: #d70015; min-height: 1.2em; margin: 0; font-size: .85rem; }
 
 @media (max-width: 560px) {
-  .topbar { flex-wrap: wrap; height: auto; padding-top: .6rem; padding-bottom: .6rem; }
-  #search { order: 3; max-width: none; flex-basis: 100%; }
+  .topbar { gap: 1rem; }
+  .account .who { display: none; }
 }
 </style>
 </head>
 <body>
   <header class="topbar">
-    <span class="logo">Ghlug</span>
-    <input id="search" type="search" placeholder="Search games…" autocomplete="off">
+    <a class="logo" href="#home" target="_self">Ghlug</a>
+    <a class="nav-link" id="games-link" href="#games" target="_self">Games</a>
     <div id="account" class="account"></div>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch light or dark mode"></button>
   </header>
 
-  <section class="hero">
-    <h1>Ghlug.</h1>
-    <p>Games, one click away.</p>
-    <a class="scroll-cue" href="#featured" target="_self">Introducing what's new ↓</a>
-  </section>
+  <div id="home-view">
+    <section class="hero">
+      <h1>Ghlug.</h1>
+      <p>Games, one click away.</p>
+      <a class="btn primary" href="#games" target="_self">Browse all games</a>
+      <a class="scroll-cue" href="#featured" target="_self">Introducing what's new ↓</a>
+    </section>
 
-  <div id="featured"></div>
+    <div id="featured"></div>
+  </div>
 
-  <main>
-    <h2 class="section-title reveal">All games.</h2>
-    <p id="status" class="status"></p>
+  <main id="games-view" hidden>
+    <div class="games-head">
+      <h1>All games.</h1>
+      <input id="search" type="search" placeholder="Search games…" autocomplete="off">
+    </div>
     <div id="grid" class="grid"></div>
+    <p id="status" class="status"></p>
   </main>
 
   <div id="code-wrap" class="code-wrap">
@@ -430,13 +482,41 @@ function watchReveals() {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }, { threshold: 0.25 });
-  document.querySelectorAll(".feature, .section-title").forEach((n) => io.observe(n));
+  document.querySelectorAll(".feature").forEach((n) => io.observe(n));
 }
 
+// Two "pages" in one: #games shows the game list, anything else shows the home page.
+const homeView = document.getElementById("home-view");
+const gamesView = document.getElementById("games-view");
+const gamesLink = document.getElementById("games-link");
+
+function route() {
+  const games = location.hash === "#games";
+  homeView.hidden = games;
+  gamesView.hidden = !games;
+  gamesLink.classList.toggle("active", games);
+  if (games || location.hash === "#home" || !location.hash) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+// Light/dark switch, remembered between visits.
+const themeBtn = document.getElementById("theme-btn");
+function showThemeIcon() {
+  themeBtn.textContent = document.documentElement.dataset.theme === "dark" ? "☀" : "☾";
+}
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("ghlugTheme", next); } catch (e) {}
+  showThemeIcon();
+};
+
+showThemeIcon();
 renderFeatured();
 watchReveals();
 render();
 renderAccount();
+route();
 
 // A code saved on an earlier visit unlocks the members-only games again.
 const saved = savedCode();
