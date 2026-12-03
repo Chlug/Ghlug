@@ -19,7 +19,9 @@ const GAMES = [
 // Featured releases: each gets its own full-screen section at the top of the site.
 // The first link is the big "Launch" button; the rest show up as mirrors.
 // No links yet shows "Coming soon".
-// theme picks the look and effect: "achroma", "nyz" or "sumi" (styles are in Index.html, named t-<theme>).
+// theme picks the look and effect: "achroma", "nyz", "sumi" or "nebulo" (styles are in Index.html, named t-<theme>).
+// members: true labels it "Members only". Don't put its links here: everything in FEATURED is public.
+// When it's ready, its link needs to go through the member code like LOCKED_URLS (not built yet).
 // jp (optional) is stamped as a red seal under the name.
 const FEATURED = [
   {
@@ -49,6 +51,13 @@ const FEATURED = [
     links: [
       // Add Sumi's link(s) here.
     ],
+  },
+  {
+    name: "Nebulo",
+    theme: "nebulo",
+    members: true,
+    tagline: "Formed among the stars.",
+    links: [],
   },
 ];
 
