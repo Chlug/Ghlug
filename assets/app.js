@@ -1,6 +1,4 @@
-import { auth, db } from "./firebase.js";
-import { onAuthStateChanged, signOut } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/auth/+esm";
-import { collection, getDocs } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/firestore/+esm";
+import { savedCode, forgetCode, unlock } from "./members.js";
 
 const grid = document.getElementById("grid");
 const status = document.getElementById("status");
@@ -8,21 +6,13 @@ const search = document.getElementById("search");
 const account = document.getElementById("account");
 
 let games = [];          // from games.json
-let lockedUrls = {};     // Firestore doc id -> url, only filled when signed in
-let user = null;
+let lockedUrls = {};     // locked id -> url, only filled once the member code is accepted
 
 // games.json sits next to /assets, so resolve it relative to this script (works on jsDelivr).
 async function loadGames() {
   const res = await fetch(new URL("../games.json", import.meta.url));
   if (!res.ok) throw new Error(`games.json: HTTP ${res.status}`);
   return res.json();
-}
-
-async function loadLockedUrls() {
-  const snap = await getDocs(collection(db, "lockedGames"));
-  const map = {};
-  snap.forEach((doc) => { map[doc.id] = doc.data().url; });
-  return map;
 }
 
 function el(tag, className, text) {
@@ -46,7 +36,7 @@ function makeCard(game) {
     card.rel = "noopener noreferrer";
   } else {
     card.href = "login.html";
-    card.title = "Sign in to play";
+    card.title = "Enter the member code to play";
   }
 
   if (game.thumb) {
@@ -67,7 +57,7 @@ function makeCard(game) {
   body.append(tags);
   card.append(body);
 
-  if (isLocked) card.append(el("span", "lock", unlocked ? "🔓 Members" : "🔒 Sign in to play"));
+  if (isLocked) card.append(el("span", "lock", unlocked ? "🔓 Members" : "🔒 Members only"));
   return card;
 }
 
@@ -81,13 +71,12 @@ function render() {
 }
 
 function renderAccount() {
-  if (user) {
-    const who = el("span", "who", user.email || user.displayName || "Signed in");
-    const out = el("button", "btn", "Log out");
-    out.onclick = () => signOut(auth);
-    account.replaceChildren(who, out);
+  if (savedCode()) {
+    const out = el("button", "btn", "Lock");
+    out.onclick = () => { forgetCode(); lockedUrls = {}; renderAccount(); render(); };
+    account.replaceChildren(el("span", "who", "Member"), out);
   } else {
-    const link = el("a", "btn", "Log in / Sign up");
+    const link = el("a", "btn", "Enter code");
     link.href = "login.html";
     account.replaceChildren(link);
   }
@@ -95,19 +84,23 @@ function renderAccount() {
 
 search.addEventListener("input", render);
 
-onAuthStateChanged(auth, async (u) => {
-  user = u;
-  renderAccount();
-  lockedUrls = {};
-  if (user) {
-    try {
-      lockedUrls = await loadLockedUrls();
-    } catch (err) {
-      console.error("Could not load members-only games:", err);
-    }
+// If a code was saved earlier, ask the script for the members-only links.
+async function loadLocked() {
+  const code = savedCode();
+  if (!code) return;
+  try {
+    const urls = await unlock(code);
+    if (urls) lockedUrls = urls;
+    else forgetCode(); // the code was changed since last visit
+  } catch (err) {
+    console.error("Could not load members-only games:", err);
   }
+  renderAccount();
   if (games.length) render();
-});
+}
+
+renderAccount();
+loadLocked();
 
 loadGames()
   .then((data) => { games = data; render(); })
