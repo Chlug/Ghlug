@@ -261,9 +261,24 @@ main { padding: 0 1.25rem 5rem; max-width: 1000px; margin: 0 auto; }
     </form>
   </div>
 
+<!-- Apps Script fills these in. -->
+<script type="application/json" id="games-json"><?!= gamesJson ?></script>
+<script type="application/json" id="featured-json"><?!= featuredJson ?></script>
+
+<!-- Opened as a local file (double-clicked), there's no Apps Script, so load the data straight from Code.gs next to this file. -->
 <script>
-const GAMES = <?!= gamesJson ?>;
-const FEATURED = <?!= featuredJson ?>;
+if (location.protocol === "file:") document.write('<script src="Code.gs"><\/script>');
+</script>
+
+<script>
+const LOCAL = location.protocol === "file:";
+
+function readJson(id, fallback) {
+  try { return JSON.parse(document.getElementById(id).textContent); }
+  catch (e) { return fallback(); }
+}
+const gameList = readJson("games-json", () => GAMES);
+const featuredList = readJson("featured-json", () => FEATURED);
 const KEY = "ghlugCode";
 
 const grid = document.getElementById("grid");
@@ -285,6 +300,7 @@ function forgetCode() { try { localStorage.removeItem(KEY); } catch (e) {} }
 
 // Asks the script to check the code. Calls done(urls) with null for a wrong code.
 function checkCode(code, done, fail) {
+  if (LOCAL) { setTimeout(() => done(code === MEMBER_CODE ? LOCKED_URLS : null), 300); return; }
   google.script.run.withSuccessHandler(done).withFailureHandler(fail).checkCode(code);
 }
 
@@ -336,7 +352,7 @@ function makeCard(game) {
 
 function render() {
   const q = search.value.trim().toLowerCase();
-  const shown = GAMES.filter((g) =>
+  const shown = gameList.filter((g) =>
     !q || g.title.toLowerCase().includes(q) || (g.tags || []).some((t) => t.toLowerCase().includes(q))
   );
   grid.replaceChildren(...shown.map(makeCard));
@@ -392,7 +408,7 @@ search.addEventListener("input", render);
 // One full-screen section per featured release, alternating black and white.
 function renderFeatured() {
   const wrap = document.getElementById("featured");
-  FEATURED.forEach((f, i) => {
+  featuredList.forEach((f, i) => {
     const sec = el("section", "feature" + (i % 2 === 0 ? " dark" : ""));
     sec.append(el("p", "eyebrow reveal", "New"));
     sec.append(el("h2", "reveal", f.name));
