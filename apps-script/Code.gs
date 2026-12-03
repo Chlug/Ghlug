@@ -18,9 +18,13 @@ const GAMES = [
 
 // Featured releases: each gets its own full-screen section at the top of the site.
 // The first link is the big "Launch" button; the rest show up as mirrors.
+// No links yet shows "Coming soon".
+// theme picks the look and effect: "achroma", "nyz" or "sumi" (styles are in Index.html, named t-<theme>).
+// jp (optional) is stamped as a red seal under the name.
 const FEATURED = [
   {
     name: "Achroma",
+    theme: "achroma",
     tagline: "The solution to laziness.",
     links: [
       "https://d3kua6r3wlxxjl.cloudfront.net",
@@ -31,9 +35,19 @@ const FEATURED = [
   },
   {
     name: "NYZ",
+    theme: "nyz",
     tagline: "True innovation at its core.",
     links: [
       "https://cdn.jsdelivr.net/gh/dubcatalt2-lab/nyx-jsdelivr-links@nyx-20261111-d144d895/nyx-20261111-268-9b67e2b277f8.svg",
+    ],
+  },
+  {
+    name: "Sumi",
+    jp: "すみ",
+    theme: "sumi",
+    tagline: "Every stroke, deliberate.",
+    links: [
+      // Add Sumi's link(s) here.
     ],
   },
 ];
