@@ -16,6 +16,28 @@ const GAMES = [
   { title: "Members Game 1", locked: "members-game-1", thumb: "", tags: ["members"] },
 ];
 
+// Featured releases: each gets its own full-screen section at the top of the site.
+// The first link is the big "Launch" button; the rest show up as mirrors.
+const FEATURED = [
+  {
+    name: "Achroma",
+    tagline: "The solution to laziness.",
+    links: [
+      "https://d3kua6r3wlxxjl.cloudfront.net",
+      "https://d1wfr79vb5q9bh.cloudfront.net",
+      "https://blue-flower-093ff020f.8.azurestaticapps.net/app.html?h=nzglyhmqe1",
+      "https://script.google.com/macros/s/AKfycbzS7dkfmON6jQYGxLom-fxLgH1mGfsVaTK-94E0_7hvWfyeFO2hA7-zMPV42NKyaNnjZA/exec?h=04vyl0j4ca",
+    ],
+  },
+  {
+    name: "NYZ",
+    tagline: "True innovation at its core.",
+    links: [
+      "https://cdn.jsdelivr.net/gh/dubcatalt2-lab/nyx-jsdelivr-links@nyx-20261111-d144d895/nyx-20261111-268-9b67e2b277f8.svg",
+    ],
+  },
+];
+
 // Members-only links. These are only sent to someone who enters the right code.
 const LOCKED_URLS = {
   "members-game-1": "https://example.com/replace-me",
@@ -24,6 +46,7 @@ const LOCKED_URLS = {
 function doGet() {
   const page = HtmlService.createTemplateFromFile("Index");
   page.gamesJson = JSON.stringify(GAMES);
+  page.featuredJson = JSON.stringify(FEATURED);
   return page.evaluate()
     .setTitle("Ghlug")
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
