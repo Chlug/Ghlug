@@ -1,29 +1,39 @@
-// Ghlug members-only links. Paste this into a Google Apps Script project
-// (script.google.com) and deploy it as a web app. This file is a copy for
-// reference: the copy that runs lives in Apps Script, and only you can see it.
+// Ghlug, run entirely from Google Apps Script.
+// Edit this file, then Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.
 
-// The code members type in. Change it here, then Deploy → Manage deployments → Edit → New version.
+// The code members type in.
 const MEMBER_CODE = "1111";
 
-// Members-only games: id (same as "locked" in games.json) → real URL.
-const LOCKED_GAMES = {
+// Public games: everyone sees these links.
+// thumb is an image URL and can be left as "".
+const GAMES = [
+  { title: "Celeste Classic", url: "https://maddymakesgamesinc.itch.io/celesteclassic", thumb: "", tags: ["platformer", "pico-8"] },
+  { title: "A Dark Room", url: "https://adarkroom.doublespeakgames.com/", thumb: "", tags: ["text", "idle"] },
+  { title: "2048", url: "https://play2048.co/", thumb: "", tags: ["puzzle"] },
+
+  // Members-only games: give them a "locked" id and NO url here.
+  // Put the real link in LOCKED_URLS below under the same id.
+  { title: "Members Game 1", locked: "members-game-1", thumb: "", tags: ["members"] },
+];
+
+// Members-only links. These are only sent to someone who enters the right code.
+const LOCKED_URLS = {
   "members-game-1": "https://example.com/replace-me",
 };
 
-function doPost(e) {
-  let code = "";
-  try {
-    code = String(JSON.parse(e.postData.contents).code || "");
-  } catch (err) {}
-
-  if (code !== MEMBER_CODE) {
-    Utilities.sleep(1000); // slows down guessing a little
-    return json({ ok: false });
-  }
-  return json({ ok: true, urls: LOCKED_GAMES });
+function doGet() {
+  const page = HtmlService.createTemplateFromFile("Index");
+  page.gamesJson = JSON.stringify(GAMES);
+  return page.evaluate()
+    .setTitle("Ghlug")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
-function json(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+// Called from the page with google.script.run. Returns the members-only links, or null for a wrong code.
+function checkCode(code) {
+  if (String(code) !== MEMBER_CODE) {
+    Utilities.sleep(1000); // slows down guessing a little
+    return null;
+  }
+  return LOCKED_URLS;
 }

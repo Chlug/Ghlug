@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<style>
+:root {
+  --bg: #0d0b14;
+  --panel: #171325;
+  --panel-2: #211b35;
+  --slime: #7dff5a;
+  --goo: #a855f7;
+  --text: #ece8f7;
+  --muted: #9b93b5;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 20% -10%, #2a1747 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+a { color: inherit; }
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: rgba(13, 11, 20, .85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--panel-2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  position: relative;
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  text-decoration: none;
+  color: var(--slime);
+  text-shadow: 0 0 18px rgba(125, 255, 90, .45);
+}
+.logo .drip {
+  position: absolute;
+  left: 1.05em;
+  bottom: -.35em;
+  width: .3em;
+  height: .45em;
+  background: var(--slime);
+  border-radius: 0 0 50% 50%;
+  animation: drip 2.4s ease-in infinite;
+}
+@keyframes drip {
+  0%, 60% { transform: translateY(0) scaleY(.6); opacity: 1; }
+  100% { transform: translateY(.6em) scaleY(1); opacity: 0; }
+}
+
+#search {
+  flex: 1;
+  max-width: 420px;
+  padding: .6rem .9rem;
+  border-radius: 999px;
+  border: 1px solid var(--panel-2);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1rem;
+}
+#search:focus { outline: 2px solid var(--goo); border-color: transparent; }
+
+.account { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+.account .who { color: var(--muted); font-size: .9rem; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: .55rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--goo);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.btn:hover { background: rgba(168, 85, 247, .18); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--slime); color: #0d0b14; border-color: var(--slime); }
+.btn.primary:hover { background: #9bff80; }
+.btn:disabled { opacity: .6; cursor: wait; }
+
+/* Grid */
+main { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.status { color: var(--muted); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1.1rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--panel-2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--slime);
+  box-shadow: 0 8px 24px rgba(125, 255, 90, .15);
+}
+.card img, .card .thumb-fallback {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--panel-2);
+}
+.card .thumb-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--goo);
+}
+.card .body { padding: .75rem .9rem 1rem; }
+.card h2 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.tag {
+  font-size: .72rem;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.card.locked img, .card.locked .thumb-fallback { filter: blur(3px) grayscale(.6); }
+.card .lock {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  padding: .25rem .6rem;
+  border-radius: 999px;
+  background: rgba(13, 11, 20, .85);
+  border: 1px solid var(--goo);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.card.unlocked .lock { border-color: var(--slime); color: var(--slime); }
+
+/* Code box */
+.code-wrap {
+  position: fixed; inset: 0; z-index: 20;
+  display: none; place-items: center;
+  background: rgba(13, 11, 20, .75);
+}
+.code-wrap.open { display: grid; }
+.code-card {
+  width: min(340px, 90vw);
+  display: flex; flex-direction: column; gap: .9rem;
+  padding: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--panel-2);
+  border-radius: var(--radius);
+}
+.code-card h1 { margin: 0; color: var(--slime); }
+.code-card input {
+  padding: .6rem .75rem;
+  border-radius: 8px;
+  border: 1px solid var(--panel-2);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.2rem;
+  letter-spacing: .3em;
+  text-align: center;
+}
+.code-card input:focus { outline: 2px solid var(--goo); border-color: transparent; }
+.code-card .row { display: flex; gap: .6rem; }
+.code-card .row .btn { flex: 1; }
+.error { color: #ff7a8a; min-height: 1.2em; margin: 0; font-size: .9rem; }
+
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; }
+  #search { order: 3; max-width: none; flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo">Ghlug<span class="drip"></span></span>
+    <input id="search" type="search" placeholder="Search games…" autocomplete="off">
+    <div id="account" class="account"></div>
+  </header>
+
+  <main>
+    <p id="status" class="status"></p>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="code-wrap" class="code-wrap">
+    <form id="code-form" class="code-card">
+      <h1>Members</h1>
+      <input id="code" type="password" required autocomplete="off" inputmode="numeric" aria-label="Member code" placeholder="Code">
+      <p id="code-error" class="error" role="alert"></p>
+      <div class="row">
+        <button type="button" class="btn" id="cancel-btn">Cancel</button>
+        <button type="submit" class="btn primary" id="unlock-btn">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+const GAMES = <?!= gamesJson ?>;
+const KEY = "ghlugCode";
+
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+const search = document.getElementById("search");
+const account = document.getElementById("account");
+const codeWrap = document.getElementById("code-wrap");
+const codeForm = document.getElementById("code-form");
+const codeInput = document.getElementById("code");
+const codeError = document.getElementById("code-error");
+const unlockBtn = document.getElementById("unlock-btn");
+
+let lockedUrls = {}; // locked id -> url, filled once the code is accepted
+
+// localStorage can be blocked inside Google's frame; then members just retype the code.
+function savedCode() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+function saveCode(c) { try { localStorage.setItem(KEY, c); } catch (e) {} }
+function forgetCode() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+// Asks the script to check the code. Calls done(urls) with null for a wrong code.
+function checkCode(code, done, fail) {
+  google.script.run.withSuccessHandler(done).withFailureHandler(fail).checkCode(code);
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function makeCard(game) {
+  const isLocked = Boolean(game.locked);
+  const url = isLocked ? lockedUrls[game.locked] : game.url;
+  const unlocked = isLocked && Boolean(url);
+
+  const card = el("a", "card");
+  if (isLocked) card.classList.add(unlocked ? "unlocked" : "locked");
+
+  if (url) {
+    card.href = url;
+    card.rel = "noopener noreferrer";
+  } else {
+    card.href = "#";
+    card.title = "Enter the member code to play";
+    card.onclick = (e) => { e.preventDefault(); openCode(); };
+  }
+
+  if (game.thumb) {
+    const img = el("img");
+    img.src = game.thumb;
+    img.alt = "";
+    img.loading = "lazy";
+    img.onerror = () => img.replaceWith(el("div", "thumb-fallback", game.title[0]));
+    card.append(img);
+  } else {
+    card.append(el("div", "thumb-fallback", game.title[0]));
+  }
+
+  const body = el("div", "body");
+  body.append(el("h2", null, game.title));
+  const tags = el("div", "tags");
+  for (const t of game.tags || []) tags.append(el("span", "tag", t));
+  body.append(tags);
+  card.append(body);
+
+  if (isLocked) card.append(el("span", "lock", unlocked ? "🔓 Members" : "🔒 Members only"));
+  return card;
+}
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  const shown = GAMES.filter((g) =>
+    !q || g.title.toLowerCase().includes(q) || (g.tags || []).some((t) => t.toLowerCase().includes(q))
+  );
+  grid.replaceChildren(...shown.map(makeCard));
+  status.textContent = shown.length ? "" : "No games match that search.";
+}
+
+function renderAccount() {
+  if (Object.keys(lockedUrls).length) {
+    const out = el("button", "btn", "Lock");
+    out.onclick = () => { forgetCode(); lockedUrls = {}; renderAccount(); render(); };
+    account.replaceChildren(el("span", "who", "Member"), out);
+  } else {
+    const btn = el("button", "btn", "Enter code");
+    btn.onclick = openCode;
+    account.replaceChildren(btn);
+  }
+}
+
+function openCode() {
+  codeError.textContent = "";
+  codeInput.value = "";
+  codeWrap.classList.add("open");
+  codeInput.focus();
+}
+function closeCode() { codeWrap.classList.remove("open"); }
+
+document.getElementById("cancel-btn").onclick = closeCode;
+codeWrap.addEventListener("click", (e) => { if (e.target === codeWrap) closeCode(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCode(); });
+
+codeForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const code = codeInput.value.trim();
+  codeError.textContent = "";
+  unlockBtn.disabled = true;
+  checkCode(code, (urls) => {
+    unlockBtn.disabled = false;
+    if (!urls) { codeError.textContent = "Wrong code."; return; }
+    saveCode(code);
+    lockedUrls = urls;
+    closeCode();
+    renderAccount();
+    render();
+  }, (err) => {
+    unlockBtn.disabled = false;
+    console.error(err);
+    codeError.textContent = "Couldn't check the code. Try again.";
+  });
+});
+
+search.addEventListener("input", render);
+
+render();
+renderAccount();
+
+// A code saved on an earlier visit unlocks the members-only games again.
+const saved = savedCode();
+if (saved) {
+  checkCode(saved, (urls) => {
+    if (urls) { lockedUrls = urls; renderAccount(); render(); }
+    else forgetCode(); // the code was changed since last visit
+  }, (err) => console.error("Could not load members-only games:", err));
+}
+</script>
+</body>
+</html>

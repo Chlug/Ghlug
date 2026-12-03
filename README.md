@@ -1,41 +1,27 @@
 # Ghlug
 
-Ghlug is a site of links to games, with some games for members only.
+Ghlug is a site of links to games, with some games for members only. The whole site runs on Google Apps Script.
 
-- **Pages** (`index.html`, `login.html`) are hosted on GitHub Pages. jsDelivr serves HTML as plain text, so it can't host the pages.
-- **CSS, JS and `games.json`** come from jsDelivr.
-- **Members-only links** live in a Google Apps Script (`apps-script/Code.gs`). The script hands them out only to someone who enters the member code, so they never appear in the page source.
+- `apps-script/Code.gs`: the game list, the member code and the members-only links.
+- `apps-script/Index.html`: the page (styles and code inline).
 
-## One-time setup
+Members-only links are sent to the page only after someone enters the right code, so they never appear in the page source.
 
-1. **GitHub repo.** Create a public repo named `ghlug` on github.com. Then, in this folder:
-   ```
-   git remote add origin https://github.com/Chlug/Ghlug.git
-   ```
-2. **Username:** already set to `Chlug` in `index.html` and `login.html`.
-3. **Apps Script** (https://script.google.com):
-   - **New project.** Replace everything in `Code.gs` with this repo's `apps-script/Code.gs`.
-   - Set `MEMBER_CODE` and put the real members-only URLs in `LOCKED_GAMES`.
-   - **Deploy → New deployment → type: Web app.** Execute as: *Me*. Who has access: *Anyone*. Deploy and copy the URL.
-   - Paste that URL into `SCRIPT_URL` in `assets/members.js`.
-4. **Publish:**
-   ```
-   git add . && git commit -m "Ghlug v1"
-   git tag v1
-   git push -u origin main --tags
-   ```
-   Then on GitHub go to **Settings → Pages → Deploy from branch → main / root**.
-5. Open `https://chlug.github.io/Ghlug/`.
+## Setup
 
-## Adding games
+1. Go to https://script.google.com and click **New project**. Name it Ghlug.
+2. Replace everything in `Code.gs` with this repo's `apps-script/Code.gs`.
+3. Click **+ → HTML**, name it `Index` (exactly), and replace its contents with `apps-script/Index.html`.
+4. **Deploy → New deployment →** gear icon → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and approve the permissions.
+5. The web app URL (ending in `/exec`) is the site.
 
-- **Public game:** add `{ "title", "url", "thumb", "tags" }` to `games.json`. `thumb` is an image URL and can be left empty.
-- **Members-only game:** in `games.json`, add `{ "title", "locked": "some-id", "thumb", "tags" }` with **no url**. Then add `"some-id": "https://..."` to `LOCKED_GAMES` in the Apps Script and deploy a new version (Deploy → Manage deployments → Edit → Version: New version).
+## Changing things
 
-## Shipping an update
+Edit `Code.gs` in the Apps Script editor:
+- **Public game:** add `{ title, url, thumb, tags }` to `GAMES`.
+- **Members-only game:** add `{ title, locked: "some-id", thumb, tags }` to `GAMES` with no url, and add `"some-id": "https://..."` to `LOCKED_URLS`.
+- **Member code:** change `MEMBER_CODE`.
 
-jsDelivr caches files, so the HTML points at a fixed tag (`@v1`). After changing CSS, JS or `games.json`:
-1. Commit, then `git tag v2` and `git push --tags`.
-2. In both HTML files, change `@v1` to `@v2`, then commit and push.
+Then **Deploy → Manage deployments →** pencil icon **→ Version: New version → Deploy**. The URL stays the same.
 
-Changes in the Apps Script (code, members-only links) need a new deployment version but no tag.
+Copy changes back into this repo so it stays a backup.
